@@ -1,0 +1,171 @@
+{
+  "entities": {
+    "BusinessProfile": {
+      "title": "BusinessProfile",
+      "description": "Authenticated shopkeeper business profile, preferences, and plan tier.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "businessName": { "type": "string", "description": "Registered or shop display name." },
+        "ownerName": { "type": "string", "description": "Owner full name." },
+        "email": { "type": "string", "description": "Owner email address." },
+        "phone": { "type": "string", "description": "Business phone number." },
+        "gstin": { "type": "string", "description": "Optional Indian GSTIN." },
+        "businessAddress": { "type": "string", "description": "Shop or warehouse address." },
+        "language": { "type": "string", "enum": ["en", "hi"], "description": "Preferred UI language." },
+        "darkMode": { "type": "boolean", "description": "Whether dark navy theme is enabled." },
+        "planTier": { "type": "string", "enum": ["FREE", "PRO_MONTHLY", "PRO_YEARLY", "BUSINESS"], "description": "Subscription tier managed server-side." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of profile creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "businessName", "ownerName", "language", "darkMode", "planTier", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Inventory catalog SKU with pricing and stock threshold.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "name": { "type": "string", "description": "Product name." },
+        "sku": { "type": "string", "description": "Stock Keeping Unit code." },
+        "category": { "type": "string", "description": "Product category." },
+        "purchasePrice": { "type": "number", "description": "Cost price in INR." },
+        "sellingPrice": { "type": "number", "description": "Selling price in INR." },
+        "stockQuantity": { "type": "integer", "description": "Available quantity on hand." },
+        "lowStockThreshold": { "type": "integer", "description": "Alert threshold for low stock." },
+        "unit": { "type": "string", "description": "Unit of measurement (pcs, kg, box)." },
+        "aiDescription": { "type": "string", "description": "Generated product marketing description." },
+        "sampleData": { "type": "boolean", "description": "True if created as optional sample business data." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of update." }
+      },
+      "required": ["userId", "name", "sku", "category", "purchasePrice", "sellingPrice", "stockQuantity", "lowStockThreshold", "unit", "sampleData", "createdAt", "updatedAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Immutable stock audit entry tracking additions and deductions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "productId": { "type": "string", "description": "Product document ID." },
+        "productName": { "type": "string", "description": "Product name snapshot." },
+        "deltaQuantity": { "type": "integer", "description": "Positive or negative quantity change." },
+        "previousStock": { "type": "integer", "description": "Stock before movement." },
+        "newStock": { "type": "integer", "description": "Stock after movement." },
+        "reason": { "type": "string", "description": "RESTOCK, SALE, ADJUSTMENT, or INITIAL." },
+        "sampleData": { "type": "boolean", "description": "True if linked to sample data." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of movement." }
+      },
+      "required": ["userId", "productId", "productName", "deltaQuantity", "previousStock", "newStock", "reason", "sampleData", "createdAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer directory record with purchase totals and pending balance.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "name": { "type": "string", "description": "Customer full name." },
+        "phone": { "type": "string", "description": "Phone or WhatsApp number." },
+        "email": { "type": "string", "description": "Email address." },
+        "gstin": { "type": "string", "description": "Optional customer GSTIN." },
+        "address": { "type": "string", "description": "Billing or delivery address." },
+        "notes": { "type": "string", "description": "Shopkeeper notes." },
+        "totalSpent": { "type": "number", "description": "Total billed amount in INR." },
+        "pendingDue": { "type": "number", "description": "Unpaid balance in INR." },
+        "orderCount": { "type": "integer", "description": "Number of orders placed." },
+        "sampleData": { "type": "boolean", "description": "True if created as optional sample business data." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of update." }
+      },
+      "required": ["userId", "name", "totalSpent", "pendingDue", "orderCount", "sampleData", "createdAt", "updatedAt"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Customer invoice and order record with GST breakdown and order status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "invoiceNumber": { "type": "string", "description": "Human-readable sequential invoice number." },
+        "customerId": { "type": "string", "description": "Optional customer document ID." },
+        "customerName": { "type": "string", "description": "Customer display name." },
+        "customerPhone": { "type": "string", "description": "Customer phone number." },
+        "customerGstin": { "type": "string", "description": "Optional customer GSTIN." },
+        "items": { "type": "array", "description": "Bounded list (1..50) of line item maps." },
+        "subtotal": { "type": "number", "description": "Pre-tax subtotal in INR." },
+        "discountAmount": { "type": "number", "description": "Discount amount in INR." },
+        "gstRatePercent": { "type": "number", "description": "GST percentage (0, 5, 12, 18, 28)." },
+        "gstAmount": { "type": "number", "description": "Calculated GST amount in INR." },
+        "totalAmount": { "type": "number", "description": "Grand total in INR." },
+        "paidAmount": { "type": "number", "description": "Amount paid in INR." },
+        "paymentStatus": { "type": "string", "enum": ["PAID", "PARTIAL", "UNPAID"], "description": "Payment state." },
+        "orderStatus": { "type": "string", "enum": ["PENDING", "PROCESSING", "COMPLETED", "CANCELLED"], "description": "Order fulfillment status." },
+        "notes": { "type": "string", "description": "Invoice terms or remarks." },
+        "sampleData": { "type": "boolean", "description": "True if created as optional sample business data." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of update." }
+      },
+      "required": ["userId", "invoiceNumber", "customerName", "items", "subtotal", "discountAmount", "gstRatePercent", "gstAmount", "totalAmount", "paidAmount", "paymentStatus", "orderStatus", "sampleData", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Shop operating expense log entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "title": { "type": "string", "description": "Expense title." },
+        "category": { "type": "string", "description": "Expense category." },
+        "amount": { "type": "number", "description": "Amount in INR." },
+        "notes": { "type": "string", "description": "Optional details." },
+        "expenseDateMillis": { "type": "integer", "description": "Epoch millis of the expense date." },
+        "sampleData": { "type": "boolean", "description": "True if created as optional sample business data." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of update." }
+      },
+      "required": ["userId", "title", "category", "amount", "expenseDateMillis", "sampleData", "createdAt", "updatedAt"]
+    },
+    "AiGeneration": {
+      "title": "AiGeneration",
+      "description": "Saved Gemini AI Business Assistant output.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "taskType": { "type": "string", "description": "DESCRIPTION, TITLES, CAPTION, PROMO, or INSIGHTS." },
+        "promptSummary": { "type": "string", "description": "Short summary of user request." },
+        "language": { "type": "string", "enum": ["en", "hi"], "description": "Output language." },
+        "outputText": { "type": "string", "description": "Generated AI content." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of generation." }
+      },
+      "required": ["userId", "taskType", "promptSummary", "language", "outputText", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/BusinessProfile" },
+      "description": "Shopkeeper profile, settings, and subscription plan state."
+    },
+    "/users/{userId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "User-scoped inventory product catalog."
+    },
+    "/users/{userId}/stock_movements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "User-scoped immutable stock movement ledger."
+    },
+    "/users/{userId}/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "User-scoped customer directory."
+    },
+    "/users/{userId}/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "User-scoped billing invoices and order fulfillment records."
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "User-scoped business expense records."
+    },
+    "/users/{userId}/ai_generations/{genId}": {
+      "schema": { "$ref": "#/entities/AiGeneration" },
+      "description": "User-scoped Gemini AI assistant history."
+    }
+  }
+}

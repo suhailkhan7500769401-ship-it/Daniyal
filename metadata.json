@@ -1,0 +1,6 @@
+{
+  "name": "DukaanGrow AI",
+  "description": "AI-powered business management companion for Indian shopkeepers, wholesalers, and online sellers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
